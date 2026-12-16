@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Slide 1 Preview — ORIGINS | Cheng-Hong (Lele) Shih</title>
+<style>
+  :root {
+    --bg: #050811;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --gold: #f59e0b;
+    --coral: #fb7185;
+    --font-sans: "Inter", "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #02040a;
+    font-family: var(--font-sans);
+    color: var(--text);
+    position: relative;
+  }
+
+  #stage {
+    position: fixed;
+    top: 50%; left: 50%;
+    width: 1920px; height: 1080px;
+    min-width: 1920px; min-height: 1080px;
+    background: radial-gradient(ellipse at 50% 48%, #0b1326 0%, #050811 68%, #02040a 100%);
+    overflow: hidden;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(1);
+    cursor: pointer;
+  }
+
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+    z-index: 2;
+  }
+
+  .header {
+    position: absolute;
+    top: 56px; left: 96px; right: 96px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: 0.24em;
+    color: var(--cyan);
+    opacity: 0.78;
+    text-transform: uppercase;
+  }
+  .title {
+    font-size: 72px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+    background: linear-gradient(95deg, #ffffff 10%, var(--cyan) 65%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .takeaway {
+    font-size: 25px;
+    color: #cbd5e1;
+    font-weight: 400;
+    max-width: 1080px;
+    transition: opacity 0.45s ease;
+  }
+
+  /* Top-Right Map Mode Badge (WORLD MAP / ASIA MAP / TAIWAN MAP) */
+  #map-badge {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    padding: 16px 34px;
+    border-radius: 18px;
+    background: rgba(10, 17, 34, 0.84);
+    border: 2px solid rgba(34, 211, 238, 0.55);
+    color: var(--cyan);
+    box-shadow: 0 0 36px rgba(34, 211, 238, 0.22);
+    opacity: 0;
+    transform: translateY(-14px);
+    transition: opacity 0.55s ease, transform 0.55s ease, color 0.4s ease, border-color 0.4s ease;
+  }
+  #map-badge.visible { opacity: 1; transform: translateY(0); }
+  #map-badge.gold {
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.65);
+    box-shadow: 0 0 36px rgba(245, 158, 11, 0.24);
+  }
+
+  /* Bottom HUD */
+  .hud {
+    position: absolute;
+    bottom: 30px; left: 96px; right: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .step-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .step-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(10, 17, 34, 0.8);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .step-btn:hover { border-color: var(--cyan); color: #fff; }
+  .step-btn.active {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: #050811;
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.4);
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .hint {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .page-num {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(10, 17, 34, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 8px 20px;
+    border-radius: 999px;
+  }
+  .progress-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 12;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="header">
+    <div class="header-left">
+      <div class="kicker">ROTARY CLUB OF TAINAN • CHENG-HONG (LELE) SHIH</div>
+      <div class="title">ORIGINS</div>
+      <div id="takeaway" class="takeaway">A small island in East Asia—often confused by name, unforgettable once you find it.</div>
+    </div>
+    <div id="map-badge">WORLD MAP</div>
+  </div>
+
+  <canvas id="hero-canvas" width="1920" height="1080"></canvas>
+
+  <div class="hud">
+    <div class="step-controls" id="step-controls">
+      <button class="step-btn active" data-step="0">1. TAIWAN</button>
+      <button class="step-btn" data-step="1">2. THAILAND</button>
+      <button class="step-btn" data-step="2">3. I AM FROM TAIWAN</button>
+      <button class="step-btn" data-step="3">4. WHERE IS TAIWAN?</button>
+      <button class="step-btn" data-step="4">5. WORLD MAP</button>
+      <button class="step-btn" data-step="5">6. ASIA MAP</button>
+      <button class="step-btn" data-step="6">7. TAIWAN MAP</button>
+    </div>
+    <div class="hud-right">
+      <span class="hint">CLICK / SPACE / → Next &nbsp;|&nbsp; ← Prev</span>
+      <div class="page-num">01 / 08</div>
+    </div>
+  </div>
+  <div id="progress-bar" class="progress-bar" style="width: 14.28%;"></div>
+</div>
+
+<script>
+(function() {
+  // 1. 1920x1080 Proportional Scaling
+  const stage = document.getElementById('stage');
+  function fitStage() {
+    const w = document.documentElement.clientWidth || window.innerWidth;
+    const h = document.documentElement.clientHeight || window.innerHeight;
+    const s = Math.min(w / 1920, h / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
+  fitStage();
+
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1920, H = 1080;
+
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const oCtx = off.getContext('2d', { willReadFrequently: true });
+
+  // RGB color palette for smooth mid-flight color transitions
+  const RGB = {
+    cyan:  [34, 211, 238],
+    coral: [251, 113, 133],
+    white: [248, 250, 252],
+    gold:  [251, 191, 36],
+    sky:   [56, 189, 248],
+    amber: [245, 158, 11]
+  };
+
+  // =========================================================================
+  // PART A: GEOGRAPHIC POLYGONS & REAL-TIME ZOOMABLE PARTICLE MAP
+  // =========================================================================
+  const CONTINENTS = [
+    [[-166,64],[-152,70],[-130,69],[-96,70],[-78,62],[-64,46],[-75,35],[-81,25],[-90,21],[-97,20],[-105,19],[-117,32],[-125,48],[-140,60],[-158,58]],
+    [[-52,60],[-42,60],[-20,70],[-22,81],[-54,81],[-60,72]],
+    [[-80,9],[-72,11],[-60,8],[-49,0],[-35,-6],[-39,-20],[-52,-34],[-66,-54],[-73,-48],[-72,-30],[-77,-14],[-81,-4]],
+    [[-9,37],[-9,43],[-2,43],[2,51],[9,55],[5,61],[18,69],[32,70],[54,67],[52,52],[40,46],[28,41],[22,37],[16,40],[12,44],[5,43]],
+    [[-6,50],[1,51],[-1,58],[-6,57]],
+    [[-17,15],[-12,28],[-5,35],[10,37],[25,32],[33,31],[43,12],[51,11],[41,-4],[35,-24],[20,-35],[14,-22],[11,-6],[8,4],[-8,5]],
+    [[44,-25],[49,-13],[50,-16],[46,-25]],
+    [[34,36],[40,42],[54,48],[60,66],[95,73],[135,71],[172,66],[162,56],[142,54],[136,44],[129,40],[127,35],[124,39],[121,37],[122,31],[120,25],[114,22],[108,21],[109,12],[104,10],[103,2],[99,8],[97,16],[90,22],[80,8],[72,21],[66,25],[56,26],[48,30],[36,30]],
+    [[35,29],[48,29],[59,22],[52,15],[43,13],[39,22]],
+    [[130,31],[133,34],[137,35],[141,38],[141,42],[145,44],[142,45],[139,40],[135,36],[130,33]],
+    [[120,18],[122,18],[123,14],[126,7],[123,6],[121,11],[119,14]],
+    [[95,5],[105,-6],[104,-6],[96,2]],
+    [[106,-6],[115,-8],[114,-9],[106,-7]],
+    [[109,1],[115,6],[119,4],[116,-4],[110,-3]],
+    [[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[149,-21],[153,-28],[149,-37],[139,-36],[128,-32],[115,-34]],
+    [[173,-35],[178,-38],[174,-42],[167,-46],[168,-44],[173,-40]]
+  ];
+
+  const TAIWAN_POLY = [
+    [121.56,25.29],[121.78,25.16],[122.00,25.01],[121.86,24.84],
+    [121.84,24.58],[121.74,24.30],[121.63,24.00],[121.55,23.62],
+    [121.42,23.22],[121.22,22.86],[120.96,22.46],[120.89,22.08],
+    [120.84,21.90],[120.72,21.93],[120.68,22.15],[120.52,22.44],
+    [120.28,22.62],[120.14,22.98],[120.05,23.25],[120.14,23.58],
+    [120.22,23.92],[120.48,24.28],[120.76,24.62],[121.00,24.92],
+    [121.26,25.12],[121.42,25.25]
+  ];
+
+  function pointInPoly(lon, lat, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1];
+      const xj = poly[j][0], yj = poly[j][1];
+      const intersect = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  const mapGeoPoints = [];
+  for (let lat = -56; lat <= 80; lat += 2.6) {
+    for (let lon = -168; lon <= 178; lon += 2.6) {
+      if (CONTINENTS.some(poly => pointInPoly(lon, lat, poly))) {
+        mapGeoPoints.push({ lon, lat, layer: 0, isTaiwan: false });
+      }
+    }
+  }
+  for (let lat = -10; lat <= 56; lat += 1.25) {
+    for (let lon = 68; lon <= 148; lon += 1.25) {
+      if (CONTINENTS.some(poly => pointInPoly(lon, lat, poly))) {
+        mapGeoPoints.push({ lon, lat, layer: 1, isTaiwan: false });
+      }
+    }
+  }
+  for (let lat = 21.85; lat <= 25.35; lat += 0.085) {
+    for (let lon = 120.0; lon <= 122.05; lon += 0.085) {
+      if (pointInPoly(lon, lat, TAIWAN_POLY)) {
+        mapGeoPoints.push({ lon, lat, layer: 2, isTaiwan: true });
+      }
+    }
+  }
+
+  function projGeo(lon, lat, cam) {
+    return [
+      W / 2 + (lon - cam.lon) * cam.scale,
+      H / 2 + 24 - (lat - cam.lat) * cam.scale * 1.15
+    ];
+  }
+
+  const CAM_PRESETS = {
+    4: { lon: 18, lat: 18, scale: 4.6 },      // WORLD MAP
+    5: { lon: 112, lat: 24, scale: 15.0 },    // ASIA MAP
+    6: { lon: 121.0, lat: 23.6, scale: 185 }  // TAIWAN MAP
+  };
+
+  let camFrom = { ...CAM_PRESETS[4] };
+  let camTo = { ...CAM_PRESETS[4] };
+  let camCur = { ...CAM_PRESETS[4] };
+  let camAnimStart = 0;
+  let camAnimDur = 2300;
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  // =========================================================================
+  // PART B: TEXT PARTICLE TARGETS (Chaotic scatter -> slow reassemble)
+  // =========================================================================
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function sampleText(lines, step = 9) {
+    oCtx.clearRect(0, 0, W, H);
+    oCtx.textAlign = 'center';
+    oCtx.textBaseline = 'middle';
+    lines.forEach(line => {
+      oCtx.fillStyle = line.hex;
+      oCtx.font = `${line.weight || 900} ${line.size}px "Inter", "Segoe UI", system-ui, sans-serif`;
+      oCtx.fillText(line.text, W / 2, line.y);
+    });
+    const data = oCtx.getImageData(0, 0, W, H).data;
+    const pts = [];
+    for (let y = 140; y < H - 120; y += step) {
+      for (let x = 80; x < W - 80; x += step) {
+        const idx = (y * W + x) * 4;
+        if (data[idx + 3] > 110) {
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          let rgb = RGB.cyan;
+          if (r > 235 && g > 235 && b > 235) rgb = RGB.white;
+          else if (r > 220 && g < 140) rgb = RGB.coral;
+          else if (r > 220 && g > 140 && b < 90) rgb = RGB.gold;
+          pts.push({ x, y, rgb });
+        }
+      }
+    }
+    return shuffle(pts);
+  }
+
+  const TARGET_TAIWAN = sampleText([{ text: 'TAIWAN', size: 260, y: 420, hex: '#22d3ee' }], 9);
+  const TARGET_THAILAND = sampleText([{ text: 'THAILAND', size: 235, y: 420, hex: '#fb7185' }], 9);
+  const TARGET_IAM_FROM = sampleText([
+    { text: 'I AM FROM', size: 84, y: 345, weight: 800, hex: '#ffffff' },
+    { text: 'TAIWAN', size: 225, y: 500, weight: 900, hex: '#22d3ee' }
+  ], 9);
+  const TARGET_WHERE = sampleText([
+    { text: 'WHERE IS TAIWAN?', size: 88, y: 715, weight: 800, hex: '#fbbf24' }
+  ], 9);
+
+  // Source points inside the "TAIWAN" word so "WHERE IS TAIWAN?" splits directly out of it on click
+  const TAIWAN_SOURCE_PTS = TARGET_IAM_FROM.filter(p => p.y > 410);
+
+  // =========================================================================
+  // PART C: 3-ELEPHANT FAMILY
+  // =========================================================================
+  function buildElephantDotShape(legPhase) {
+    const elCanvas = document.createElement('canvas');
+    elCanvas.width = 160; elCanvas.height = 110;
+    const eCtx = elCanvas.getContext('2d');
+    eCtx.fillStyle = '#fff';
+
+    eCtx.beginPath(); eCtx.ellipse(90, 50, 42, 26, 0, 0, Math.PI * 2); eCtx.fill();
+    eCtx.beginPath(); eCtx.arc(46, 44, 21, 0, Math.PI * 2); eCtx.fill();
+    eCtx.beginPath(); eCtx.ellipse(60, 42, 13, 18, 0.2, 0, Math.PI * 2); eCtx.fill();
+
+    const trunkSwing = Math.sin(legPhase) * 4;
+    eCtx.lineWidth = 9; eCtx.lineCap = 'round'; eCtx.strokeStyle = '#fff';
+    eCtx.beginPath(); eCtx.moveTo(29, 46); eCtx.quadraticCurveTo(18 + trunkSwing, 62, 24 + trunkSwing, 76); eCtx.stroke();
+
+    eCtx.lineWidth = 3.5;
+    eCtx.beginPath(); eCtx.moveTo(32, 54); eCtx.lineTo(22, 60); eCtx.stroke();
+    eCtx.beginPath(); eCtx.moveTo(131, 46); eCtx.quadraticCurveTo(144, 54, 141, 66); eCtx.stroke();
+
+    const swingA = Math.sin(legPhase) * 8;
+    const swingB = Math.sin(legPhase + Math.PI) * 8;
+    eCtx.lineWidth = 10;
+    eCtx.beginPath(); eCtx.moveTo(64, 66); eCtx.lineTo(62 + swingA, 96); eCtx.stroke();
+    eCtx.beginPath(); eCtx.moveTo(74, 68); eCtx.lineTo(74 + swingB, 96); eCtx.stroke();
+    eCtx.beginPath(); eCtx.moveTo(106, 66); eCtx.lineTo(106 + swingB, 96); eCtx.stroke();
+    eCtx.beginPath(); eCtx.moveTo(118, 66); eCtx.lineTo(120 + swingA, 96); eCtx.stroke();
+
+    const d = eCtx.getImageData(0, 0, 160, 110).data;
+    const pts = [];
+    for (let y = 0; y < 110; y += 5) {
+      for (let x = 0; x < 160; x += 5) {
+        if (d[(y * 160 + x) * 4 + 3] > 120) pts.push({ dx: x - 80, dy: y - 55 });
+      }
+    }
+    return pts;
+  }
+
+  const ELEPHANT_FRAMES = Array.from({ length: 8 }, (_, f) => buildElephantDotShape((f / 8) * Math.PI * 2));
+
+  const BASE_WALK_SPEED = 1.15;
+  const elephants = [
+    { isMother: true, scale: 1.55, color: '#d8dee9', x: 1860, baseY: 755, speed: BASE_WALK_SPEED, phaseOffset: 0 },
+    { isMother: false, scale: 0.90, color: '#9ca3af', x: 2095, baseY: 800, speed: BASE_WALK_SPEED, phaseOffset: 1.1 },
+    {
+      isMother: false, isClumsy: true, scale: 0.78, color: '#64748b',
+      x: 2265, baseY: 808, speed: BASE_WALK_SPEED, phaseOffset: 2.2,
+      enteredAt: null, stumbleStart: null, didStumble: false, catchupUntil: 0
+    }
+  ];
+
+  let dustPuffs = [];
+  let elephantShrink = 1;
+
+  function resetParade() {
+    elephants[0].x = 1860;
+    elephants[1].x = 2095;
+    elephants[2].x = 2265;
+    elephants[2].enteredAt = null;
+    elephants[2].stumbleStart = null;
+    elephants[2].didStumble = false;
+    elephants[2].catchupUntil = 0;
+    dustPuffs = [];
+  }
+
+  // =========================================================================
+  // PART D: UNIFIED HERO PARTICLE POOL (WITH SMOOTH RGB TRANSITIONS)
+  // =========================================================================
+  const POOL_SIZE = Math.max(
+    TARGET_TAIWAN.length,
+    TARGET_THAILAND.length,
+    TARGET_IAM_FROM.length + TARGET_WHERE.length,
+    mapGeoPoints.length
+  );
+
+  const particles = Array.from({ length: POOL_SIZE }, (_, i) => {
+    const t = TARGET_TAIWAN[i % TARGET_TAIWAN.length];
+    return {
+      x: t.x, y: t.y,
+      tx: t.x, ty: t.y,
+      vx: 0, vy: 0,
+      r: t.rgb[0], g: t.rgb[1], b: t.rgb[2],
+      tr: t.rgb[0], tg: t.rgb[1], tb: t.rgb[2],
+      active: i < TARGET_TAIWAN.length,
+      alpha: i < TARGET_TAIWAN.length ? 1 : 0,
+      size: 2.3 + (i % 3) * 0.45,
+      delayUntil: 0,
+      geo: i < mapGeoPoints.length ? mapGeoPoints[i] : null
+    };
+  });
+
+  // =========================================================================
+  // PART E: 7-STEP CONTROLLER (HALF-SPEED SNEAKY MORPH + CLICK-TRIGGERED SPLIT)
+  // =========================================================================
+  const STEP_META = [
+    {
+      takeaway: 'A small island in East Asia—often confused by name, unforgettable once you find it.',
+      mapBadge: null
+    },
+    {
+      takeaway: 'Wait… did my computer just sneakily turn TAIWAN into THAILAND?! We have ZERO elephants!',
+      mapBadge: null
+    },
+    {
+      takeaway: 'Fixed it! I am Cheng-Hong (Lele), and I proudly come from Taiwan.',
+      mapBadge: null
+    },
+    {
+      takeaway: 'So where on Earth is Taiwan actually located?',
+      mapBadge: null
+    },
+    {
+      takeaway: 'Zooming out across the entire globe to locate our tiny island in the Western Pacific.',
+      mapBadge: { text: 'WORLD MAP', gold: false }
+    },
+    {
+      takeaway: 'Zooming smoothly into East Asia—right at the crossroads of the region.',
+      mapBadge: { text: 'ASIA MAP', gold: true }
+    },
+    {
+      takeaway: 'Locked on Taiwan (23.5°N, 121.0°E)—only 36,197 km², home to Tainan.',
+      mapBadge: { text: 'TAIWAN MAP', gold: false }
+    }
+  ];
+
+  let currentStep = 0;
+  const takeawayEl = document.getElementById('takeaway');
+  const mapBadgeEl = document.getElementById('map-badge');
+  const progressBar = document.getElementById('progress-bar');
+  const stepButtons = Array.from(document.querySelectorAll('.step-btn'));
+
+  function assignChaoticText(targetList, burstMin, burstMax, sneakyWave) {
+    const now = performance.now();
+    const order = shuffle(Array.from({ length: POOL_SIZE }, (_, i) => i));
+    for (let k = 0; k < POOL_SIZE; k++) {
+      const p = particles[order[k]];
+      const hasOwn = k < targetList.length;
+      const tgt = targetList[k % targetList.length];
+      p.tx = tgt.x;
+      p.ty = tgt.y;
+      p.tr = tgt.rgb[0];
+      p.tg = tgt.rgb[1];
+      p.tb = tgt.rgb[2];
+      p.active = hasOwn;
+      // Sneaky staggered release: particles peel off mischievously over 450ms instead of all at once
+      p.delayUntil = sneakyWave ? now + Math.random() * 480 : now;
+
+      const ang = Math.random() * Math.PI * 2;
+      const spd = burstMin + Math.random() * (burstMax - burstMin);
+      p.vx += Math.cos(ang) * spd;
+      p.vy += Math.sin(ang) * spd;
+    }
+  }
+
+  function triggerWhereSplitFromTaiwan() {
+    const now = performance.now();
+    const baseLen = TARGET_IAM_FROM.length;
+    // Keep I AM FROM TAIWAN intact on top
+    for (let i = 0; i < baseLen; i++) {
+      const p = particles[i];
+      const tgt = TARGET_IAM_FROM[i];
+      p.tx = tgt.x; p.ty = tgt.y;
+      p.tr = tgt.rgb[0]; p.tg = tgt.rgb[1]; p.tb = tgt.rgb[2];
+      p.active = true;
+      p.delayUntil = now;
+    }
+    // Split WHERE IS TAIWAN? directly out of the TAIWAN word's particle coordinates (slow & chaotic!)
+    for (let i = 0; i < TARGET_WHERE.length; i++) {
+      const idx = baseLen + i;
+      if (idx >= POOL_SIZE) break;
+      const p = particles[idx];
+      const src = TAIWAN_SOURCE_PTS[i % TAIWAN_SOURCE_PTS.length];
+      const tgt = TARGET_WHERE[i];
+      p.x = src.x;
+      p.y = src.y;
+      // Start with TAIWAN's cyan color and smoothly shift to gold mid-flight!
+      p.r = RGB.cyan[0]; p.g = RGB.cyan[1]; p.b = RGB.cyan[2];
+      p.tr = tgt.rgb[0]; p.tg = tgt.rgb[1]; p.tb = tgt.rgb[2];
+      p.alpha = 0.95;
+      p.active = true;
+      p.tx = tgt.x;
+      p.ty = tgt.y;
+      p.delayUntil = now + Math.random() * 260;
+
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 7 + Math.random() * 12;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd + 3.5;
+    }
+    for (let i = baseLen + TARGET_WHERE.length; i < POOL_SIZE; i++) {
+      particles[i].active = false;
+    }
+  }
+
+  // =========================================================================
+  // PART E2: WAVING DOT-MATRIX TAIWAN FLAG & CONFETTI / RIBBON CELEBRATION
+  // =========================================================================
+  let taiwanCelebrated = false;
+  let flagAlpha = 0;
+  let confetti = [];
+
+  // Precompute crisp dot-matrix Taiwan Flag (3:2 ratio -> 420x280, anchored at x=1240, y=385)
+  const FLAG_X = 1245, FLAG_Y = 395, FLAG_W = 420, FLAG_H = 280;
+  const FLAG_DOTS = (function buildTaiwanFlagDots() {
+    const fc = document.createElement('canvas');
+    fc.width = FLAG_W; fc.height = FLAG_H;
+    const fCtx = fc.getContext('2d');
+
+    // Red field
+    fCtx.fillStyle = '#e11d48';
+    fCtx.fillRect(0, 0, FLAG_W, FLAG_H);
+
+    // Blue canton (top-left quarter)
+    const cw = FLAG_W / 2, ch = FLAG_H / 2;
+    fCtx.fillStyle = '#1d4ed8';
+    fCtx.fillRect(0, 0, cw, ch);
+
+    // White 12-rayed Sun centered in canton
+    const sx = cw / 2, sy = ch / 2;
+    const outerR = ch * 0.375;
+    const innerR = ch * 0.21;
+    const discR = ch * 0.19;
+
+    fCtx.fillStyle = '#ffffff';
+    fCtx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI) / 12 - Math.PI / 2;
+      const r = i % 2 === 0 ? outerR : innerR;
+      const px = sx + Math.cos(a) * r;
+      const py = sy + Math.sin(a) * r;
+      if (i === 0) fCtx.moveTo(px, py); else fCtx.lineTo(px, py);
+    }
+    fCtx.closePath();
+    fCtx.fill();
+
+    // Thin blue ring separating rays and center disc
+    fCtx.strokeStyle = '#1d4ed8';
+    fCtx.lineWidth = 4.5;
+    fCtx.beginPath();
+    fCtx.arc(sx, sy, discR + 2, 0, Math.PI * 2);
+    fCtx.stroke();
+
+    fCtx.fillStyle = '#ffffff';
+    fCtx.beginPath();
+    fCtx.arc(sx, sy, discR - 1, 0, Math.PI * 2);
+    fCtx.fill();
+
+    const data = fCtx.getImageData(0, 0, FLAG_W, FLAG_H).data;
+    const dots = [];
+    const step = 8;
+    for (let y = 4; y < FLAG_H; y += step) {
+      for (let x = 4; x < FLAG_W; x += step) {
+        const idx = (y * FLAG_W + x) * 4;
+        dots.push({
+          u: x / FLAG_W,
+          lx: x,
+          ly: y,
+          r: data[idx],
+          g: data[idx + 1],
+          b: data[idx + 2]
+        });
+      }
+    }
+    return dots;
+  })();
+
+  const CONFETTI_COLORS = ['#22d3ee', '#f59e0b', '#fb7185', '#34d399', '#f8fafc', '#a78bfa', '#e11d48', '#38bdf8'];
+  function spawnConfettiBurst() {
+    confetti = [];
+    const origins = [
+      { x: 620, y: 860, vxMin: -2, vxMax: 10, vyMin: -22, vyMax: -11 },
+      { x: 1300, y: 860, vxMin: -10, vxMax: 2, vyMin: -22, vyMax: -11 },
+      { x: 960, y: 220, vxMin: -12, vxMax: 12, vyMin: -5, vyMax: 5 }
+    ];
+    for (let i = 0; i < 190; i++) {
+      const o = origins[i % origins.length];
+      const isRibbon = i % 3 !== 0;
+      confetti.push({
+        x: o.x + (Math.random() - 0.5) * 140,
+        y: o.y + (Math.random() - 0.5) * 60,
+        vx: o.vxMin + Math.random() * (o.vxMax - o.vxMin),
+        vy: o.vyMin + Math.random() * (o.vyMax - o.vyMin),
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        isRibbon,
+        w: isRibbon ? (10 + Math.random() * 10) : (3 + Math.random() * 3),
+        h: isRibbon ? (4 + Math.random() * 4) : (3 + Math.random() * 3),
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.22,
+        wobble: Math.random() * Math.PI * 2,
+        life: 1
+      });
+    }
+  }
+
+  function goToStep(nextStep) {
+    if (nextStep < 0 || nextStep >= STEP_META.length) return;
+    const prevStep = currentStep;
+    currentStep = nextStep;
+
+    if (currentStep !== 6) {
+      taiwanCelebrated = false;
+    }
+
+    if (currentStep === 0 && prevStep >= 2) resetParade();
+
+    if (currentStep === 0) {
+      assignChaoticText(TARGET_TAIWAN, 6, 13, false);
+    } else if (currentStep === 1) {
+      // Sneaky computer prank: TAIWAN particles slowly peel/scatter apart, shift cyan -> coral, and form THAILAND
+      assignChaoticText(TARGET_THAILAND, 6, 14, true);
+    } else if (currentStep === 2) {
+      // Morph back to I AM FROM TAIWAN (elephants shrink & vanish)
+      const now = performance.now();
+      const baseLen = TARGET_IAM_FROM.length;
+      for (let i = 0; i < POOL_SIZE; i++) {
+        const p = particles[i];
+        const hasOwn = i < baseLen;
+        const tgt = TARGET_IAM_FROM[i % baseLen];
+        p.tx = tgt.x; p.ty = tgt.y;
+        p.tr = tgt.rgb[0]; p.tg = tgt.rgb[1]; p.tb = tgt.rgb[2];
+        p.active = hasOwn;
+        p.delayUntil = now + Math.random() * 180;
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 7 + Math.random() * 14;
+        p.vx += Math.cos(ang) * spd;
+        p.vy += Math.sin(ang) * spd;
+      }
+    } else if (currentStep === 3) {
+      // User-clicked step! WHERE IS TAIWAN? slowly splits out from TAIWAN's particles
+      triggerWhereSplitFromTaiwan();
+    } else {
+      // Map Steps (4 = WORLD, 5 = ASIA, 6 = TAIWAN)
+      const enteringMapFromText = prevStep <= 3;
+      if (enteringMapFromText) {
+        camFrom = { ...CAM_PRESETS[currentStep] };
+        camTo = { ...CAM_PRESETS[currentStep] };
+        camCur = { ...CAM_PRESETS[currentStep] };
+        camAnimStart = performance.now() - camAnimDur;
+        const now = performance.now();
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const p = particles[i];
+          p.delayUntil = now;
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 8 + Math.random() * 15;
+          p.vx += Math.cos(ang) * spd;
+          p.vy += Math.sin(ang) * spd;
+        }
+      } else {
+        camFrom = { ...camCur };
+        camTo = { ...CAM_PRESETS[currentStep] };
+        camAnimStart = performance.now();
+        camAnimDur = (currentStep === 6 || prevStep === 6) ? 2400 : 2100;
+      }
+    }
+
+    const meta = STEP_META[currentStep];
+    takeawayEl.textContent = meta.takeaway;
+    if (meta.mapBadge) {
+      mapBadgeEl.textContent = meta.mapBadge.text;
+      mapBadgeEl.classList.add('visible');
+      mapBadgeEl.classList.toggle('gold', meta.mapBadge.gold);
+    } else {
+      mapBadgeEl.classList.remove('visible');
+    }
+    progressBar.style.width = `${((currentStep + 1) / STEP_META.length) * 100}%`;
+    stepButtons.forEach((btn, idx) => btn.classList.toggle('active', idx === currentStep));
+  }
+
+  // Controls
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); goToStep(currentStep + 1); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); goToStep(currentStep - 1); }
+  });
+  stage.addEventListener('click', (e) => {
+    if (e.target.closest('.step-controls')) return;
+    goToStep((currentStep + 1) % STEP_META.length);
+  });
+  stepButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goToStep(Number(btn.dataset.step));
+    });
+  });
+
+  // =========================================================================
+  // PART F: 60FPS RENDER LOOP
+  // =========================================================================
+  let tick = 0;
+  function render(now) {
+    tick += 0.04;
+    ctx.clearRect(0, 0, W, H);
+
+    const isMapMode = currentStep >= 4;
+
+    if (isMapMode) {
+      const rawT = Math.min(1, Math.max(0, (now - camAnimStart) / camAnimDur));
+      const e = easeInOutCubic(rawT);
+      camCur.lon = camFrom.lon + (camTo.lon - camFrom.lon) * e;
+      camCur.lat = camFrom.lat + (camTo.lat - camFrom.lat) * e;
+      camCur.scale = camFrom.scale * Math.pow(camTo.scale / camFrom.scale, e);
+      const zoomInProgress = rawT < 1;
+
+      for (let i = 0; i < POOL_SIZE; i++) {
+        const p = particles[i];
+        if (!p.geo) { p.alpha += (0 - p.alpha) * 0.14; continue; }
+        const [gx, gy] = projGeo(p.geo.lon, p.geo.lat, camCur);
+        p.tx = gx; p.ty = gy;
+
+        let targetAlpha = 0;
+        let tRgb = RGB.sky;
+        if (p.geo.isTaiwan) {
+          targetAlpha = 1;
+          tRgb = camCur.scale > 45 ? RGB.cyan : RGB.amber;
+        } else if (p.geo.layer === 0) {
+          targetAlpha = camCur.scale > 75 ? Math.max(0, 1 - (camCur.scale - 75) / 60) : 0.92;
+        } else if (p.geo.layer === 1) {
+          if (camCur.scale > 7 && camCur.scale < 95) {
+            targetAlpha = Math.min(0.9, (camCur.scale - 7) / 6) * (camCur.scale > 60 ? Math.max(0, 1 - (camCur.scale - 60) / 35) : 1);
+          }
+        }
+        p.tr = tRgb[0]; p.tg = tRgb[1]; p.tb = tRgb[2];
+        p.r += (p.tr - p.r) * 0.08;
+        p.g += (p.tg - p.g) * 0.08;
+        p.b += (p.tb - p.b) * 0.08;
+
+        if (zoomInProgress) {
+          p.x += (p.tx - p.x) * 0.45;
+          p.y += (p.ty - p.y) * 0.45;
+          p.vx *= 0.5; p.vy *= 0.5;
+        } else {
+          p.vx = (p.vx + (p.tx - p.x) * 0.055) * 0.82;
+          p.vy = (p.vy + (p.ty - p.y) * 0.055) * 0.82;
+          p.x += p.vx; p.y += p.vy;
+        }
+
+        p.alpha += (targetAlpha - p.alpha) * 0.12;
+        if (p.alpha < 0.02 || p.x < -30 || p.x > W + 30 || p.y < 110 || p.y > H - 70) continue;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = `rgb(${p.r | 0},${p.g | 0},${p.b | 0})`;
+        ctx.beginPath();
+        const dotR = p.geo.isTaiwan ? (camCur.scale > 50 ? 2.9 : 2.6) : (camCur.scale > 20 ? 2.4 : 2.1);
+        ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const pinLon = currentStep === 6 ? 120.22 : 121.0;
+      const pinLat = currentStep === 6 ? 23.00 : 23.6;
+      const [bx, by] = projGeo(pinLon, pinLat, camCur);
+      const pulse = (now % 1600) / 1600;
+
+      ctx.globalAlpha = 1 - pulse;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(bx, by, 8 + pulse * 36, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (camCur.scale > 95) {
+        ctx.globalAlpha = Math.min(1, (camCur.scale - 95) / 60);
+        ctx.font = '800 26px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#fcd34d';
+        ctx.textAlign = 'right';
+        ctx.fillText('TAINAN (My Home) ●', bx - 20, by + 8);
+      }
+
+      // Trigger celebratory confetti & waving dot-matrix Taiwan flag once TAIWAN MAP finishes zooming in!
+      if (currentStep === 6 && !zoomInProgress && !taiwanCelebrated) {
+        taiwanCelebrated = true;
+        spawnConfettiBurst();
+      }
+    } else {
+      // TEXT STEPS (0..3): Half-speed sneaky spring physics + smooth RGB color crossfade
+      for (let i = 0; i < POOL_SIZE; i++) {
+        const p = particles[i];
+        if (now >= p.delayUntil) {
+          p.vx = (p.vx + (p.tx - p.x) * 0.036) * 0.84;
+          p.vy = (p.vy + (p.ty - p.y) * 0.036) * 0.84;
+          p.r += (p.tr - p.r) * 0.038;
+          p.g += (p.tg - p.g) * 0.038;
+          p.b += (p.tb - p.b) * 0.038;
+        } else {
+          // Gentle sneaky drift before locking onto new target
+          p.vx *= 0.94;
+          p.vy *= 0.94;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+
+        const targetAlpha = p.active ? 0.96 : 0;
+        p.alpha += (targetAlpha - p.alpha) * 0.09;
+        if (p.alpha < 0.02) continue;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = `rgb(${p.r | 0},${p.g | 0},${p.b | 0})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3-ELEPHANT FAMILY: Walks across Step 0 (TAIWAN) & Step 1 (THAILAND), shrinks & vanishes on Step 2+
+    const elephantsActive = (currentStep === 0 || currentStep === 1);
+    const targetShrink = elephantsActive ? 1 : 0;
+    elephantShrink += (targetShrink - elephantShrink) * (elephantsActive ? 0.12 : 0.07);
+
+    if (elephantShrink > 0.015) {
+      if (elephantsActive && elephants[2].x < -220) resetParade();
+
+      for (let eIdx = 0; eIdx < elephants.length; eIdx++) {
+        const el = elephants[eIdx];
+        let rot = 0, dropY = 0, squashX = 1, squashY = 1, frameRate = 1.1;
+
+        if (elephantsActive) {
+          if (el.isClumsy) {
+            if (!el.enteredAt && el.x <= 1850) el.enteredAt = now;
+            if (el.enteredAt && !el.didStumble && (now - el.enteredAt >= 1000)) {
+              el.didStumble = true;
+              el.stumbleStart = now;
+              for (let k = 0; k < 14; k++) {
+                dustPuffs.push({
+                  x: el.x - 18 + (Math.random() - 0.5) * 30,
+                  y: el.baseY + 32,
+                  vx: (Math.random() - 0.5) * 3.2,
+                  vy: -Math.random() * 2.8 - 0.6,
+                  a: 0.9,
+                  r: 1.8 + Math.random() * 1.6
+                });
+              }
+            }
+
+            if (el.stumbleStart !== null) {
+              const dt = now - el.stumbleStart;
+              if (dt < 360) {
+                const u = dt / 360;
+                const eu = 1 - Math.pow(1 - u, 3);
+                rot = -0.68 * eu;
+                dropY = 26 * eu;
+                el.x -= el.speed * (1 - u) * 0.6;
+                frameRate = 2.6;
+              } else if (dt < 1360) {
+                const u = (dt - 360) / 1000;
+                const wig = Math.sin(u * Math.PI * 4);
+                rot = -0.68 + wig * 0.17;
+                dropY = 26 + Math.abs(wig) * 4;
+                squashX = 1 + wig * 0.08;
+                squashY = 1 - wig * 0.08;
+                frameRate = 3.2;
+              } else if (dt < 1760) {
+                const u = (dt - 1360) / 400;
+                const eu = easeInOutCubic(u);
+                rot = -0.68 * (1 - eu);
+                dropY = 26 * (1 - eu);
+                el.x -= el.speed * eu;
+                frameRate = 2.0;
+              } else {
+                el.stumbleStart = null;
+                el.catchupUntil = now + 2400;
+              }
+            } else {
+              const curSpd = (now < el.catchupUntil) ? BASE_WALK_SPEED * 1.48 : BASE_WALK_SPEED;
+              el.x -= curSpd;
+              frameRate = (now < el.catchupUntil) ? 1.75 : 1.1;
+            }
+          } else {
+            el.x -= el.speed;
+          }
+        }
+
+        if (el.x < -180 || el.x > W + 180) continue;
+
+        const frameIdx = Math.floor((tick * frameRate + el.phaseOffset) % ELEPHANT_FRAMES.length);
+        const dots = ELEPHANT_FRAMES[frameIdx];
+        const bobY = (el.stumbleStart !== null) ? 0 : Math.abs(Math.sin(tick * frameRate + el.phaseOffset)) * 4;
+        ctx.fillStyle = el.color;
+        ctx.globalAlpha = elephantShrink;
+
+        const curScale = el.scale * (0.25 + 0.75 * elephantShrink);
+        const r = (el.isMother ? 2.5 : 1.95) * elephantShrink;
+        const cosR = Math.cos(rot), sinR = Math.sin(rot);
+
+        for (let d = 0; d < dots.length; d++) {
+          const lx = dots[d].dx * curScale * squashX;
+          const ly = dots[d].dy * curScale * squashY;
+          const rx = lx * cosR - ly * sinR;
+          const ry = lx * sinR + ly * cosR;
+          ctx.beginPath();
+          ctx.arc(el.x + rx, el.baseY - bobY + dropY + ry, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let k = dustPuffs.length - 1; k >= 0; k--) {
+        const dp = dustPuffs[k];
+        dp.x += dp.vx; dp.y += dp.vy; dp.a -= 0.025;
+        if (dp.a <= 0) { dustPuffs.splice(k, 1); continue; }
+        ctx.globalAlpha = dp.a * elephantShrink;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(dp.x, dp.y, dp.r * elephantShrink, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // WAVING DOT-MATRIX TAIWAN FLAG (to the right of Taiwan Map after zoom finishes)
+    const targetFlagAlpha = (currentStep === 6 && taiwanCelebrated) ? 1 : 0;
+    flagAlpha += (targetFlagAlpha - flagAlpha) * 0.06;
+    if (flagAlpha > 0.02) {
+      // Sleek metallic flagpole anchored on the left of the flag
+      ctx.globalAlpha = flagAlpha * 0.9;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(FLAG_X - 6, FLAG_Y - 14);
+      ctx.lineTo(FLAG_X - 6, FLAG_Y + FLAG_H + 115);
+      ctx.stroke();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(FLAG_X - 6, FLAG_Y - 18, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Waving dot-matrix cloth
+      for (let i = 0; i < FLAG_DOTS.length; i++) {
+        const d = FLAG_DOTS[i];
+        const wave = Math.sin(d.u * 5.2 - tick * 2.1);
+        const waveY = wave * (d.u * 26);
+        const waveX = Math.cos(d.u * 5.2 - tick * 2.1) * (d.u * 5);
+        // Subtle 3D cloth shading on wave crests & troughs
+        const shade = 0.86 + wave * 0.14;
+        const rr = Math.min(255, (d.r * shade) | 0);
+        const gg = Math.min(255, (d.g * shade) | 0);
+        const bb = Math.min(255, (d.b * shade) | 0);
+
+        ctx.globalAlpha = flagAlpha * 0.95;
+        ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+        ctx.beginPath();
+        ctx.arc(FLAG_X + d.lx + waveX, FLAG_Y + d.ly + waveY, 2.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // CELEBRATORY CONFETTI & FLUTTERING RIBBON PARTICLES
+    if (confetti.length > 0) {
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.vx *= 0.985;
+        c.vy += 0.28; // gentle gravity
+        c.x += c.vx + Math.sin(tick * 1.5 + c.wobble) * 1.1;
+        c.y += c.vy;
+        c.rot += c.vRot;
+        c.life -= 0.0045;
+        if (c.life <= 0 || c.y > H + 40) {
+          confetti.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, c.life * 1.6);
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        if (c.isRibbon) {
+          const flutter = Math.cos(tick * 3 + c.wobble);
+          ctx.fillRect(-c.w / 2, (-c.h * flutter) / 2, c.w, c.h * Math.max(0.25, Math.abs(flutter)));
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, c.w, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
