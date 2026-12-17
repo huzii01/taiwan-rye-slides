@@ -600,31 +600,36 @@
     return { x:t.x, y:t.y, tx:t.x, ty:t.y, vx:0, vy:0, r:t.rgb[0], g:t.rgb[1], b:t.rgb[2], tr:t.rgb[0], tg:t.rgb[1], tb:t.rgb[2], active:i<TARGET_TAIWAN.length, alpha:i<TARGET_TAIWAN.length?1:0, size:2.3+(i%3)*0.45, delayUntil:0, geo:i<mapGeoPoints.length?mapGeoPoints[i]:null };
   });
 
-  // Slide 2 Shapes + 3D Taiwan
+  // Slide 2 Shapes + 3D Taiwan (USING EXACT SAME TAIWAN_GEO POINTS AS SLIDE 1 FOR PIXEL-PERFECT CONTINUITY!)
   const SHAPES = {
-    TAIWAN: [[0.24,-0.98],[0.45,-0.80],[0.54,-0.55],[0.46,-0.25],[0.38,0.08],[0.26,0.42],[0.08,0.74],[-0.02,0.98],[-0.16,0.88],[-0.26,0.62],[-0.44,0.34],[-0.54,0.02],[-0.46,-0.28],[-0.28,-0.58],[-0.05,-0.84]],
     USA: [[-0.95,-0.52],[-0.55,-0.56],[-0.05,-0.56],[0.45,-0.46],[0.78,-0.58],[0.96,-0.34],[0.80,-0.05],[0.74,0.22],[0.82,0.52],[0.68,0.56],[0.58,0.30],[0.25,0.34],[0.06,0.58],[-0.14,0.48],[-0.35,0.26],[-0.72,0.22],[-0.92,-0.12]],
     CHINA: [[-0.94,-0.10],[-0.70,-0.52],[-0.22,-0.38],[0.28,-0.56],[0.64,-0.82],[0.94,-0.55],[0.80,-0.22],[0.64,-0.12],[0.78,0.12],[0.70,0.42],[0.44,0.64],[0.12,0.66],[-0.14,0.48],[-0.55,0.44],[-0.88,0.18]],
     JAPAN: [[0.58,-0.94],[0.82,-0.78],[0.68,-0.54],[0.46,-0.66],[0.44,-0.48],[0.54,-0.12],[0.36,0.22],[0.02,0.40],[-0.44,0.48],[-0.58,0.68],[-0.76,0.90],[-0.86,0.72],[-0.62,0.36],[-0.18,0.22],[0.20,0.02],[0.32,-0.36]]
   };
   function samplePoly(poly, step) { const out=[]; for (let y=-1;y<=1;y+=step) for (let x=-1;x<=1;x+=step) if (pointInPoly(x,y,poly)) out.push({nx:x,ny:y}); return out; }
+  const TW_HALF_SPAN = 1.75 * 1.15; // exact match to Slide 1 projGeo scale=185 -> twScale=372.3125
+  function geoToTwNorm(lon, lat) { return [(lon - 121.0) / TW_HALF_SPAN, -(lat - 23.6) / 1.75]; }
   function twElev(nx, ny) {
     const sp=0.14-ny*0.10, dx=nx-sp, sx=dx<0?0.25:0.15;
-    return Math.max(0, Math.min(1, Math.exp(-(dx*dx)/(2*sx*sx))*Math.exp(-((ny+0.05)**2)/(2*0.48*0.48))*0.78 + 0.36*Math.exp(-(((nx-0.06)**2)/0.025+((ny-0.05)**2)/0.04)) + 0.22*Math.exp(-(((nx-0.31)**2)/0.008+((ny-0.02)**2)/0.12)) + 0.04*Math.sin(nx*24)*Math.cos(ny*18)));
+    return Math.max(0, Math.min(1, Math.exp(-(dx*dx)/(2*sx*sx))*Math.exp(-((ny+0.05)**2)/(2*0.48*0.48))*0.78 + 0.36*Math.exp(-(((nx-0.02)**2)/0.025+((ny-0.07)**2)/0.04)) + 0.22*Math.exp(-(((nx-0.28)**2)/0.008+((ny-0.02)**2)/0.12)) + 0.04*Math.sin(nx*24)*Math.cos(ny*18)));
   }
   function elevCol(h) { return h<0.08?'#22d3ee':h<0.24?'#34d399':h<0.48?'#10b981':h<0.72?'#f59e0b':h<0.86?'#fde68a':'#ffffff'; }
   const S2_DOTS = {
     USA: samplePoly(SHAPES.USA, 0.068), CHINA: samplePoly(SHAPES.CHINA, 0.068), JAPAN: samplePoly(SHAPES.JAPAN, 0.068),
-    TAIWAN: samplePoly(SHAPES.TAIWAN, 0.044).map(p => { const h=twElev(p.nx,p.ny); return {nx:p.nx,ny:p.ny,h,col:elevCol(h)}; })
+    TAIWAN: mapGeoPoints.filter(p => p.isTaiwan).map(p => {
+      const [nx, ny] = geoToTwNorm(p.lon, p.lat);
+      const h = twElev(nx, ny);
+      return { nx, ny, h, col: elevCol(h) };
+    })
   };
-  const s2 = { leftCountry:'USA', leftLabel:'UNITED STATES', leftColor:'#38bdf8', leftX:-380, leftScale:250, leftAlpha:0, tLeftX:-380, tLeftScale:250, tLeftAlpha:0, twX:960, twY:500, twScale:250, tTwX:960, tTwY:500, tTwScale:250, tilt3D:0, tTilt3D:0, extrude:0, tExtrude:0, highlightH:0, tHighlightH:0 };
+  const s2 = { leftCountry:'USA', leftLabel:'UNITED STATES', leftColor:'#38bdf8', leftX:-380, leftScale:250, leftAlpha:0, tLeftX:-380, tLeftScale:250, tLeftAlpha:0, twX:960, twY:564, twScale:185*TW_HALF_SPAN, tTwX:960, tTwY:475, tTwScale:275, tilt3D:0, tTilt3D:0, extrude:0, tExtrude:0, highlightH:0, tHighlightH:0 };
   const TERRAIN = [
-    { elev:'0 m', hNorm:0.02, pin:[-0.04,0.88], name:'🏖️ Kenting Tropical Beach', desc:'Warm Pacific coral coasts and sunny southern beaches at sea level.', photo:S2_PHOTOS.kenting, cap:'📍 Kenting (South Tip, 0m) — Tropical beaches', color:'#22d3ee' },
-    { elev:'50 m', hNorm:0.06, pin:[-0.36,0.14], name:'🌾 Western Flat Farmlands', desc:'Flat fertile plains on the west side—where most farms and cities live.', photo:S2_PHOTOS.farm, cap:'📍 Western Plains (50m) — Lush flat farmlands', color:'#34d399' },
-    { elev:'600 m', hNorm:0.22, pin:[-0.14,-0.25], name:'🌿 Tropical Rainforest', desc:'Dense emerald jungles and misty waterfalls climbing into the foothills.', photo:S2_PHOTOS.rainforest, cap:'📍 Foothill Rainforest (600m) — Hidden waterfalls', color:'#10b981' },
-    { elev:'1,200 m', hNorm:0.42, pin:[0.32,-0.30], name:'🏞️ Taroko Marble Gorge', desc:'Steep eastern marble cliffs dropping dramatically toward the Pacific Ocean!', photo:S2_PHOTOS.taroko, cap:'📍 Taroko Gorge (East Cliff, 1,200m) — My family inside the marble canyon', color:'#38bdf8' },
-    { elev:'2,200 m', hNorm:0.64, pin:[-0.05,0.12], name:'🌲 Alishan Mountain Forest', desc:'Historic forest railways winding through ancient cypress trees above the clouds.', photo:S2_PHOTOS.alishan, cap:'📍 Alishan (2,200m) — Iconic mountain railway in the cloud forest', color:'#f59e0b' },
-    { elev:'3,952 m', hNorm:0.98, pin:[0.06,0.05], name:'❄️ Yushan & Snow Peaks', desc:'Over 268 peaks above 3,000 meters—70% of Taiwan is mountains, and yes, it snows!', photo:S2_PHOTOS.snow, cap:'📍 Central Peaks (3,952m) — Winter snow on a subtropical island!', color:'#ffffff' }
+    { elev:'0 m', hNorm:0.02, pin:geoToTwNorm(120.80,21.95), name:'🏖️ Kenting Tropical Beach', desc:'Warm Pacific coral coasts and sunny southern beaches at sea level.', photo:S2_PHOTOS.kenting, cap:'📍 Kenting (South Tip, 0m) — Tropical beaches', color:'#22d3ee' },
+    { elev:'50 m', hNorm:0.06, pin:geoToTwNorm(120.32,23.45), name:'🌾 Western Flat Farmlands', desc:'Flat fertile plains on the west side—where most farms and cities live.', photo:S2_PHOTOS.farm, cap:'📍 Western Plains (50m) — Lush flat farmlands', color:'#34d399' },
+    { elev:'600 m', hNorm:0.22, pin:geoToTwNorm(121.15,24.45), name:'🌿 Tropical Rainforest', desc:'Dense emerald jungles and misty waterfalls climbing into the foothills.', photo:S2_PHOTOS.rainforest, cap:'📍 Foothill Rainforest (600m) — Hidden waterfalls', color:'#10b981' },
+    { elev:'1,200 m', hNorm:0.42, pin:geoToTwNorm(121.62,24.16), name:'🏞️ Taroko Marble Gorge', desc:'Steep eastern marble cliffs dropping dramatically toward the Pacific Ocean!', photo:S2_PHOTOS.taroko, cap:'📍 Taroko Gorge (East Cliff, 1,200m) — My family inside the marble canyon', color:'#38bdf8' },
+    { elev:'2,200 m', hNorm:0.64, pin:geoToTwNorm(120.80,23.51), name:'🌲 Alishan Mountain Forest', desc:'Historic forest railways winding through ancient cypress trees above the clouds.', photo:S2_PHOTOS.alishan, cap:'📍 Alishan (2,200m) — Iconic mountain railway in the cloud forest', color:'#f59e0b' },
+    { elev:'3,952 m', hNorm:0.98, pin:geoToTwNorm(120.96,23.47), name:'❄️ Yushan & Snow Peaks', desc:'Over 268 peaks above 3,000 meters—70% of Taiwan is mountains, and yes, it snows!', photo:S2_PHOTOS.snow, cap:'📍 Central Peaks (3,952m) — Winter snow on a subtropical island!', color:'#ffffff' }
   ];
   function proj3D(nx, ny, h, tilt, ext, cx, cy, sc) {
     const yaw = tilt*-0.22, rx = nx*Math.cos(yaw)-ny*Math.sin(yaw), ry = nx*Math.sin(yaw)+ny*Math.cos(yaw);
@@ -801,8 +806,8 @@
         takeawayEl.textContent='Taiwan looks proud up close—but compared to the rest of the world, how small is it really?';
         topBadgeEl.classList.remove('visible');
         s2.tLeftX=-380; s2.tLeftAlpha=0;
-        if (prev <= 6) { s2.twX=960; s2.twY=520; s2.twScale=270; s2.tilt3D=0; s2.extrude=0; }
-        s2.tTwX=960; s2.tTwY=485; s2.tTwScale=250; s2.tTilt3D=0; s2.tExtrude=0;
+        if (prev <= 6) { s2.twX=960; s2.twY=564; s2.twScale=185*TW_HALF_SPAN; s2.tilt3D=0; s2.extrude=0; }
+        s2.tTwX=960; s2.tTwY=475; s2.tTwScale=275; s2.tTilt3D=0; s2.tExtrude=0;
       } else if (beat === 8) { takeawayEl.textContent='Slide Taiwan right and bring in the United States—at first glance, they look about the same…'; topBadgeEl.textContent='SIZE: USA'; topBadgeEl.className='visible'; setSizeCompare('USA','UNITED STATES','#38bdf8',250,210,null); }
       else if (beat === 9) { takeawayEl.textContent='Actual scale: Taiwan is just 1 / 272 the size of the United States!'; topBadgeEl.textContent='1 / 272 OF USA'; topBadgeEl.className='visible gold'; setSizeCompare('USA','UNITED STATES','#38bdf8',410,34,'TAIWAN = 1 / 272 OF THE USA'); }
       else if (beat === 10) { takeawayEl.textContent='Now let’s slide in our giant neighbor—China.'; topBadgeEl.textContent='SIZE: CHINA'; topBadgeEl.className='visible'; setSizeCompare('CHINA','CHINA','#fb7185',250,210,null); }
