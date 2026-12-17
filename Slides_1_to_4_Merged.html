@@ -1036,12 +1036,76 @@
         dCtx.beginPath(); dCtx.arc(p.x,p.y,dotR,0,6.28); dCtx.fill();
       }
       if (dWall>0.01) {
-        const wx=BW*(1-dWall);
-        dCtx.fillStyle='rgba(16,185,129,0.26)'; dCtx.fillRect(wx,0,BW-wx,BH);
-        dCtx.strokeStyle='#34d399'; dCtx.lineWidth=4; dCtx.beginPath(); dCtx.moveTo(wx,0); dCtx.lineTo(wx,BH); dCtx.stroke();
-        dCtx.fillStyle='#6ee7b7'; dCtx.font='900 34px "JetBrains Mono",monospace'; dCtx.textAlign='center';
-        dCtx.fillText('⛰️ 70% MOUNTAINS', wx+(BW-wx)/2, BH/2-10);
-        dCtx.fillStyle='#fcd34d'; dCtx.font='900 22px "JetBrains Mono",monospace'; dCtx.fillText('30% FLAT LAND', wx/2, 34);
+        const wx = BW * (1 - dWall), mw = BW - wx;
+        // Translucent emerald mountain zone backdrop
+        dCtx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        dCtx.fillRect(wx, 0, mw, BH);
+
+        // Back mountain range silhouette
+        dCtx.fillStyle = 'rgba(16, 185, 129, 0.24)';
+        dCtx.beginPath();
+        dCtx.moveTo(wx, BH);
+        dCtx.lineTo(wx + mw * 0.16, BH * 0.44);
+        dCtx.lineTo(wx + mw * 0.34, BH * 0.60);
+        dCtx.lineTo(wx + mw * 0.56, BH * 0.24);
+        dCtx.lineTo(wx + mw * 0.78, BH * 0.50);
+        dCtx.lineTo(wx + mw * 0.90, BH * 0.32);
+        dCtx.lineTo(BW, BH * 0.52);
+        dCtx.lineTo(BW, BH);
+        dCtx.closePath();
+        dCtx.fill();
+
+        // Front steeper ridge silhouette with glowing outline
+        dCtx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+        dCtx.beginPath();
+        dCtx.moveTo(wx, BH);
+        dCtx.lineTo(wx + mw * 0.26, BH * 0.38);
+        dCtx.lineTo(wx + mw * 0.46, BH * 0.62);
+        dCtx.lineTo(wx + mw * 0.72, BH * 0.20);
+        dCtx.lineTo(BW, BH * 0.58);
+        dCtx.lineTo(BW, BH);
+        dCtx.closePath();
+        dCtx.fill();
+        dCtx.strokeStyle = 'rgba(110, 231, 183, 0.65)';
+        dCtx.lineWidth = 2.5;
+        dCtx.stroke();
+
+        // Snow caps on the two tallest peaks
+        dCtx.fillStyle = 'rgba(248, 250, 252, 0.82)';
+        dCtx.beginPath();
+        dCtx.moveTo(wx + mw * 0.72, BH * 0.20);
+        dCtx.lineTo(wx + mw * 0.66, BH * 0.29);
+        dCtx.lineTo(wx + mw * 0.71, BH * 0.27);
+        dCtx.lineTo(wx + mw * 0.77, BH * 0.29);
+        dCtx.closePath();
+        dCtx.fill();
+
+        // Left wall divider
+        dCtx.strokeStyle = '#34d399';
+        dCtx.lineWidth = 4;
+        dCtx.beginPath(); dCtx.moveTo(wx, 0); dCtx.lineTo(wx, BH); dCtx.stroke();
+
+        // Mountain zone title & subtitle
+        dCtx.fillStyle = '#6ee7b7';
+        dCtx.font = '900 34px "JetBrains Mono",monospace';
+        dCtx.textAlign = 'center';
+        dCtx.fillText('⛰️ 70% MOUNTAINS', wx + mw / 2, BH * 0.76);
+        dCtx.fillStyle = '#cbd5e1';
+        dCtx.font = '700 18px "JetBrains Mono",monospace';
+        dCtx.fillText('(UNINHABITABLE PEAKS)', wx + mw / 2, BH * 0.83);
+
+        // Clean readable dark pill badge for 30% FLAT LAND so golden dots don't obscure text
+        const pillW = Math.min(wx - 16, 206), pillH = 34, pillX = (wx - pillW) / 2, pillY = 14;
+        dCtx.fillStyle = 'rgba(5, 8, 17, 0.88)';
+        dCtx.strokeStyle = '#f59e0b';
+        dCtx.lineWidth = 1.8;
+        dCtx.beginPath();
+        dCtx.roundRect(pillX, pillY, pillW, pillH, 999);
+        dCtx.fill();
+        dCtx.stroke();
+        dCtx.fillStyle = '#fcd34d';
+        dCtx.font = '900 18px "JetBrains Mono",monospace';
+        dCtx.fillText('30% FLAT LAND', wx / 2, pillY + 23);
       }
     } else if (beat === 30 || beat === 31) {
       // Slide 4 Ultra-Fine Calligraphy (繁中字 -> 阿志頭)
