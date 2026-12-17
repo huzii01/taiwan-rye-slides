@@ -264,7 +264,7 @@
   }
   .slide-pill:hover { border-color: var(--cyan); color: #fff; }
   .slide-pill.active { background: var(--cyan); border-color: var(--cyan); color: #050811; box-shadow: 0 0 14px rgba(34,211,238,0.4); }
-  .beat-tag { font-family: var(--font-mono); font-size: 13px; color: var(--gold); padding: 6px 14px; border-radius: 999px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); }
+  .beat-tag { display: none !important; font-family: var(--font-mono); font-size: 13px; color: var(--gold); padding: 6px 14px; border-radius: 999px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); }
   .hud-right { display: flex; align-items: center; gap: 16px; }
   .hint { font-family: var(--font-mono); font-size: 14px; color: #cbd5e1; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
   .page-num { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--cyan); background: rgba(5,8,17,0.88); border: 1px solid rgba(56,189,248,0.35); padding: 8px 20px; border-radius: 999px; }
@@ -831,7 +831,7 @@
   .s8-fill-peers { background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s; }
   .s8-fill-teachers { background: linear-gradient(90deg, var(--gold), var(--coral)); transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s; }
   .s8-module.visible .s8-fill-peers { width: 99%; }
-  .s8-module.visible .s8-fill-teachers { width: 72%; }
+  .s8-module.visible .s8-fill-teachers { width: 88%; }
   @keyframes teacherWobble {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-5px); }
@@ -917,7 +917,8 @@
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 12px 42px rgba(34, 211, 238, 0.35));
   }
-  .s9-ty-sub { font-size: 32px; color: #e2e8f0; margin-top: 22px; font-weight: 600; }
+  .s9-ty-sub { font-size: 30px; color: #e2e8f0; margin-top: 18px; font-weight: 600; }
+  .s9-ty-promise { font-size: 27px; color: #fde68a; margin-top: 18px; font-weight: 700; font-style: italic; max-width: 1120px; line-height: 1.4; }
   .s9-ty-pill {
     margin-top: 38px; padding: 16px 40px; border-radius: 999px;
     background: rgba(34, 211, 238, 0.14); border: 2px solid var(--cyan);
@@ -1037,7 +1038,7 @@
         <div class="lang-sep"></div>
         <div class="lang-item"><strong>TAIWANESE HOKKIEN</strong><span>Warm everyday voice of Tainan</span></div>
         <div class="lang-sep"></div>
-        <div class="lang-item"><strong>16 INDIGENOUS LANGUAGES</strong><span>Deep Austronesian island roots</span></div>
+        <div class="lang-item"><strong>16 INDIGENOUS LANGUAGES</strong><span>Rich native island heritage</span></div>
       </div>
     </div>
 
@@ -1102,7 +1103,7 @@
         <div class="s5-caption-card s5-cap-left">
           <div class="s5-cap-tag" style="color:var(--cyan);">11:00 PM · TAIPEI 101</div>
           <div class="s5-cap-title">Neon Metropolis</div>
-          <div class="s5-cap-sub">Cyberpunk skyline &amp; sleepless city lights</div>
+          <div class="s5-cap-sub">Bright skyline &amp; vibrant night lights</div>
         </div>
         <div class="s5-caption-card s5-cap-right">
           <div class="s5-cap-tag" style="color:var(--emerald);">40 MIN LATER · COUNTRYSIDE</div>
@@ -1169,7 +1170,7 @@
     <div class="s56-scene" id="s6-scene-b">
       <div class="s6-nodes-col">
         <div class="s6-node" id="s6-n1">
-          <div class="s6-node-num">NODE 01 · FOUNDRY KING</div>
+          <div class="s6-node-num">NODE 01 · CHIP LEADER</div>
           <div class="s6-node-name">TSMC</div>
           <div class="s6-node-desc">Makes over <b>90%</b> of the world's most advanced AI &amp; smartphone chips.</div>
         </div>
@@ -1192,7 +1193,7 @@
           <div>
             <div class="s6-node-num">NODE 05 · TWO-WHEEL ICON</div>
             <div class="s6-node-name">GIANT Bicycles</div>
-            <div class="s6-node-desc">The world's #1 bicycle brand — engineered in Taiwan.</div>
+            <div class="s6-node-desc">One of the world's top bicycle brands — made in Taiwan.</div>
           </div>
           <div class="s6-node-tag">🚲 Yes, I bike 15 mins to school every day!</div>
         </div>
@@ -1403,8 +1404,8 @@
         <!-- Beat 55: AI Passive Skill -->
         <div class="s8-module" id="s8-m2" style="border-color:rgba(245,158,11,0.65);">
           <div class="s8-mod-kicker">⚡ PASSIVE SKILL UNLOCKED</div>
-          <div class="s8-mod-title">Creatively Lazy with AI 😂</div>
-          <div class="s8-mod-desc">Studying Computer Science taught me one superpower: let AI handle the boring stuff — so I have more time to connect with real people!</div>
+          <div class="s8-mod-title">Work Smarter with AI 💡</div>
+          <div class="s8-mod-desc">Studying CS taught me a great trick: let AI handle the boring tasks — so I have more time for real people!</div>
         </div>
 
         <!-- Beat 56: Social Stats Plot Twist -->
@@ -1416,10 +1417,10 @@
             <div class="s8-stat-track"><div class="s8-stat-fill s8-fill-peers"></div></div>
           </div>
           <div class="s8-stat-row">
-            <div class="s8-stat-head"><span style="color:#fda4af;">TEACHERS APPROVAL</span><span style="color:#fda4af;">72% (MOST OF THEM 😉)</span></div>
+            <div class="s8-stat-head"><span style="color:#fda4af;">TEACHERS APPROVAL</span><span style="color:#fda4af;">88% (MOST OF THEM 😉)</span></div>
             <div class="s8-stat-track"><div class="s8-stat-fill s8-fill-teachers"></div></div>
           </div>
-          <div class="s8-teacher-note">😅 A few teachers are still reviewing my application...</div>
+          <div class="s8-teacher-note">😉 Most of them... I think! Still working toward 100%!</div>
         </div>
 
         <!-- Beat 57: Off-Duty Passions -->
@@ -1476,6 +1477,7 @@
         <div class="s9-ty-kicker">ROTARY YOUTH EXCHANGE · CULTURAL AMBASSADOR</div>
         <div class="s9-ty-big">THANK YOU!</div>
         <div class="s9-ty-sub">Cheng-Hong (Lele) Shih · Rotary Club of Tainan, Taiwan</div>
+        <div class="s9-ty-promise">“I promise to be a curious student, a good friend, and a proud bridge for Taiwan.”</div>
         <div class="s9-ty-pill">QUESTIONS &amp; CONVERSATION · Q &amp; A</div>
       </div>
     </div>
@@ -2031,11 +2033,11 @@
         dActive=d.count; dCol=d.color; dTargetWall=d.wall;
         const ci = Math.min(3, s3Idx); miniChips.forEach((c,i) => { c.classList.toggle('seen', i<=ci); c.classList.toggle('active', i===ci); });
       } else if (s3Idx === 5) {
-        topBadgeEl.textContent='STEREOTYPE CHECK'; topBadgeEl.className='visible coral';
+        topBadgeEl.textContent='FIRST GUESS?'; topBadgeEl.className='visible coral';
         takeawayEl.textContent='Denser than India on a tiny mountainous island—most strangers expect chaos…';
       } else {
         const r = REVEAL_BEATS[s3Idx - 6];
-        topBadgeEl.textContent=r.badge; topBadgeEl.className='visible emerald'; takeawayEl.textContent='Plot twist: Taiwan breaks every single crowded-island stereotype!';
+        topBadgeEl.textContent=r.badge; topBadgeEl.className='visible emerald'; takeawayEl.textContent='Plot twist: Taiwan breaks every crowded-island guess!';
         document.getElementById('myth-struck').textContent=r.myth; document.getElementById('reality-title').textContent=r.title;
         document.getElementById('reality-copy').textContent=r.copy; document.getElementById('reality-stat').textContent=r.stat;
         document.getElementById('s3-photo-main').src=r.photo; document.getElementById('s3-photo-blur').style.backgroundImage=`url(${r.photo})`; document.getElementById('s3-photo-cap').textContent=r.cap;
@@ -2175,11 +2177,11 @@
       // SLIDE 8: LELE (Beats 54..58)
       kickerEl.textContent = '08 // MEET THE 17-YEAR-OLD SPEAKER';
       titleEl.textContent = 'LELE';
-      takeawayEl.textContent = '17-year-old CS sophomore from Tainan — powered by AI laziness, team spirit, and big global curiosity.';
+      takeawayEl.textContent = '17-year-old CS student from Tainan — powered by smart tech, team spirit, and global curiosity.';
       const s8Idx = beat - 54;
       const badges = [
         ['PLAYER ONE · #24', ' gold'],
-        ['AI LAZINESS 😂', ' gold'],
+        ['WORK SMARTER 💡', ' gold'],
         ['SOCIAL STATS 😉', ' emerald'],
         ['OFF-DUTY PASSIONS', ''],
         ['CS × FINANCE', ' gold']
@@ -2421,7 +2423,7 @@
         dCtx.fillText('⛰️ 70% MOUNTAINS', wx + mw / 2, BH * 0.76);
         dCtx.fillStyle = '#cbd5e1';
         dCtx.font = '700 18px "JetBrains Mono",monospace';
-        dCtx.fillText('(UNINHABITABLE PEAKS)', wx + mw / 2, BH * 0.83);
+        dCtx.fillText('(HIGH MOUNTAINS)', wx + mw / 2, BH * 0.83);
 
         // Clean readable dark pill badge for 30% FLAT LAND so golden dots don't obscure text
         const pillW = Math.min(wx - 16, 206), pillH = 34, pillX = (wx - pillW) / 2, pillY = 14;
