@@ -196,7 +196,7 @@
   .s4-scene.visible { opacity: 1; visibility: visible; }
   #cal-canvas, #tree-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
 
-  /* Classic Imperial Red Seal: 朕知道了 */
+  /* Dynamic Traditional Red Seal (Beat 30: 繁體中文 -> Beat 31: 朕知道了) */
   .red-seal {
     position: absolute; right: 148px; top: 430px;
     width: 82px; height: 224px;
@@ -204,9 +204,10 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     color: #fb7185; font-family: var(--font-serif); font-size: 38px; font-weight: 900; line-height: 1.24;
     background: rgba(225, 29, 72, 0.13); box-shadow: 0 0 34px rgba(225, 29, 72, 0.35);
-    opacity: 0; transform: scale(1.22); transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.7s;
+    opacity: 0; transform: scale(1.26);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .s4-scene.visible .red-seal { opacity: 0.95; transform: scale(1); }
+  .s4-scene.visible .red-seal.stamped { opacity: 0.96; transform: scale(1); }
 
   .lang-footer { position: absolute; bottom: 118px; left: 0; right: 0; display: flex; justify-content: center; gap: 54px; align-items: center; }
   .lang-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -656,7 +657,7 @@
     <!-- Beats 30 & 31: 繁中字 -> 阿志頭 Ultra-Fine Particle Calligraphy + 朕知道了 Seal -->
     <div id="s4-lang" class="s4-scene visible">
       <canvas id="cal-canvas" width="1920" height="1080"></canvas>
-      <div class="red-seal">朕<br/>知<br/>道<br/>了</div>
+      <div id="s4-red-seal" class="red-seal stamped">繁<br/>體<br/>中<br/>文</div>
       <div class="lang-footer">
         <div class="lang-item"><strong>TRADITIONAL CHINESE</strong><span>Preserving timeless brush-stroke art</span></div>
         <div class="lang-sep"></div>
@@ -1112,6 +1113,23 @@
   const TRAD_PTS = shuffle(S4_ASSETS.trad_pts);
   const CAL_PTS = shuffle(S4_ASSETS.cal_pts);
   const CAL_POOL_SIZE = Math.max(TRAD_PTS.length, CAL_PTS.length);
+  const s4RedSeal = document.getElementById('s4-red-seal');
+
+  // Precompute exact X-bounds & vertical stroke envelope for left-to-right brush writing of 阿志頭
+  let calMinX = Infinity, calMaxX = -Infinity;
+  for (const pt of CAL_PTS) { if (pt[0] < calMinX) calMinX = pt[0]; if (pt[0] > calMaxX) calMaxX = pt[0]; }
+  const BRUSH_BINS = 72;
+  const brushEnv = Array.from({length: BRUSH_BINS}, () => ({ sumY: 0, cnt: 0, minY: 999, maxY: -999 }));
+  for (const pt of CAL_PTS) {
+    const bi = Math.min(BRUSH_BINS - 1, Math.max(0, Math.floor(((pt[0] - calMinX) / (calMaxX - calMinX + 1)) * BRUSH_BINS)));
+    const b = brushEnv[bi];
+    b.sumY += pt[1]; b.cnt++;
+    if (pt[1] < b.minY) b.minY = pt[1];
+    if (pt[1] > b.maxY) b.maxY = pt[1];
+  }
+  const BRUSH_WRITE_MS = 2550; // smooth left-to-right calligraphy writing duration
+  let calSealStamped = false;
+
   const calParticles = Array.from({length:CAL_POOL_SIZE}, (_, i) => {
     const src = TRAD_PTS[i % TRAD_PTS.length];
     const tx = W/2 + src[0], ty = 515 + src[1], dens = src[2];
@@ -1123,14 +1141,26 @@
       delayMs: ((src[0] + 660)/1320)*1100 + Math.random()*160
     };
   });
-  let calMode = 0; // 0 = 繁中字, 1 = 阿志頭
+  let calMode = 0; // 0 = 繁中字, 1 = 阿志頭 (written left-to-right by brush)
   let calStartTime = performance.now();
 
   function setCalligraphyTarget(mode, scatterFromCurrent) {
     calMode = mode;
     calStartTime = performance.now();
+    calSealStamped = false;
     const list = mode === 0 ? TRAD_PTS : CAL_PTS;
     const order = shuffle(Array.from({length:CAL_POOL_SIZE}, (_,i)=>i));
+
+    if (mode === 0) {
+      s4RedSeal.innerHTML = '繁<br/>體<br/>中<br/>文';
+      s4RedSeal.classList.remove('stamped');
+      setTimeout(() => { if (beat === 30) s4RedSeal.classList.add('stamped'); }, 520);
+    } else {
+      // Hide seal while brush writes 阿志頭 left-to-right; stamp 朕知道了 when done!
+      s4RedSeal.classList.remove('stamped');
+      s4RedSeal.innerHTML = '朕<br/>知<br/>道<br/>了';
+    }
+
     for (let k=0; k<CAL_POOL_SIZE; k++) {
       const p = calParticles[order[k]];
       const hasOwn = k < list.length;
@@ -1141,7 +1171,14 @@
       p.col = mode === 0
         ? (dens > 0.78 ? '#f8fafc' : '#22d3ee')
         : (dens > 0.78 ? '#f8fafc' : dens > 0.52 ? '#fde68a' : '#22d3ee');
-      if (scatterFromCurrent) {
+      if (mode === 1) {
+        // Left-to-right brush reveal: ink crystallizes directly behind the moving brush tip!
+        const xNorm = (tgt[0] - calMinX) / (calMaxX - calMinX + 1);
+        p.delayMs = xNorm * BRUSH_WRITE_MS + Math.random() * 70;
+        p.x = p.tx - 14 + (Math.random() - 0.5) * 18;
+        p.y = p.ty - 10 + (Math.random() - 0.5) * 22;
+        p.vx = 0; p.vy = 0; p.alpha = 0;
+      } else if (scatterFromCurrent) {
         p.delayMs = Math.random()*260;
         const a = Math.random()*Math.PI*2, spd = 10 + Math.random()*20;
         p.vx = Math.cos(a)*spd; p.vy = Math.sin(a)*spd;
@@ -1688,22 +1725,113 @@
         dCtx.fillText('30% FLAT LAND', wx / 2, pillY + 23);
       }
     } else if (beat === 30 || beat === 31) {
-      // Slide 4 Ultra-Fine Calligraphy (繁中字 -> 阿志頭)
+      // Slide 4 Ultra-Fine Calligraphy (Beat 30: 繁中字 + 繁體中文 | Beat 31: 毛筆從左到右寫出阿志頭 + 朕知道了)
       cCtx.clearRect(0,0,W,H);
       const el = now - calStartTime;
+      const isBrush = (beat === 31);
       for (let i=0; i<CAL_POOL_SIZE; i++) {
         const p = calParticles[i];
         if (el < p.delayMs) continue;
-        p.vx = (p.vx + (p.tx - p.x)*0.055)*0.80;
-        p.vy = (p.vy + (p.ty - p.y)*0.055)*0.80;
+        const kSpring = isBrush ? 0.14 : 0.055;
+        const kDamp = isBrush ? 0.72 : 0.80;
+        p.vx = (p.vx + (p.tx - p.x)*kSpring)*kDamp;
+        p.vy = (p.vy + (p.ty - p.y)*kSpring)*kDamp;
         p.x += p.vx; p.y += p.vy;
         const ta = p.active ? 0.96 : 0;
-        p.alpha += (ta - p.alpha)*0.12;
+        p.alpha += (ta - p.alpha)*(isBrush ? 0.22 : 0.12);
         if (p.alpha < 0.02) continue;
         cCtx.globalAlpha = p.alpha; cCtx.fillStyle = p.col;
         cCtx.beginPath(); cCtx.arc(p.x, p.y, p.r, 0, 6.28); cCtx.fill();
       }
       cCtx.globalAlpha = 1;
+
+      if (isBrush) {
+        const prog = el / BRUSH_WRITE_MS;
+        if (prog >= 1 && !calSealStamped) {
+          calSealStamped = true;
+          s4RedSeal.classList.add('stamped');
+        }
+        // Draw Traditional Calligraphy Brush gliding left-to-right across 阿志頭
+        if (prog < 1.18) {
+          const clamped = Math.min(1, Math.max(0, prog));
+          const lift = prog > 1 ? Math.min(1, (prog - 1) / 0.18) : 0;
+          const bx = W/2 + calMinX + clamped * (calMaxX - calMinX);
+          const bi = Math.min(BRUSH_BINS - 1, Math.floor(clamped * BRUSH_BINS));
+          const env = brushEnv[bi];
+          const midY = env.cnt > 0 ? (env.sumY / env.cnt) : 0;
+          const spanY = env.cnt > 0 ? Math.min(130, (env.maxY - env.minY) * 0.42) : 45;
+          // Natural calligraphic up-and-down stroke rhythm as brush writes 阿 -> 志 -> 頭
+          const by = 515 + midY + Math.sin(clamped * Math.PI * 16) * spanY - lift * 95;
+          const tilt = 0.56 + Math.sin(clamped * Math.PI * 16) * 0.08;
+
+          cCtx.save();
+          cCtx.globalAlpha = 1 - lift;
+          cCtx.translate(bx, by);
+
+          // Glowing ink halo at tip contact point
+          const tipGlow = cCtx.createRadialGradient(0, 0, 2, 0, 0, 44);
+          tipGlow.addColorStop(0, 'rgba(253, 230, 138, 0.72)');
+          tipGlow.addColorStop(0.45, 'rgba(34, 211, 238, 0.28)');
+          tipGlow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          cCtx.fillStyle = tipGlow;
+          cCtx.beginPath(); cCtx.arc(0, 0, 44, 0, Math.PI * 2); cCtx.fill();
+
+          // Rotate brush handle upward-right like a calligrapher's hand
+          cCtx.rotate(tilt);
+
+          // 1. Soft tapered ink bristles (毛筆筆毫)
+          const bristleGrad = cCtx.createLinearGradient(0, 0, 0, -68);
+          bristleGrad.addColorStop(0, '#0f172a');
+          bristleGrad.addColorStop(0.55, '#334155');
+          bristleGrad.addColorStop(1, '#e2e8f0');
+          cCtx.fillStyle = bristleGrad;
+          cCtx.strokeStyle = 'rgba(253, 230, 138, 0.75)';
+          cCtx.lineWidth = 1.5;
+          cCtx.beginPath();
+          cCtx.moveTo(0, 0);
+          cCtx.quadraticCurveTo(-15, -24, -12, -62);
+          cCtx.lineTo(12, -62);
+          cCtx.quadraticCurveTo(15, -24, 0, 0);
+          cCtx.closePath();
+          cCtx.fill();
+          cCtx.stroke();
+
+          // 2. Golden ferrule collar (筆斗金環)
+          const ferGrad = cCtx.createLinearGradient(-13, 0, 13, 0);
+          ferGrad.addColorStop(0, '#b45309');
+          ferGrad.addColorStop(0.5, '#fde68a');
+          ferGrad.addColorStop(1, '#92400e');
+          cCtx.fillStyle = ferGrad;
+          cCtx.beginPath(); cCtx.roundRect(-13, -82, 26, 22, 4); cCtx.fill();
+
+          // 3. Warm polished bamboo/ebony brush shaft (竹木筆桿)
+          const shaftGrad = cCtx.createLinearGradient(-11, 0, 11, 0);
+          shaftGrad.addColorStop(0, '#451a03');
+          shaftGrad.addColorStop(0.38, '#b45309');
+          shaftGrad.addColorStop(0.65, '#d97706');
+          shaftGrad.addColorStop(1, '#291002');
+          cCtx.fillStyle = shaftGrad;
+          cCtx.beginPath(); cCtx.roundRect(-10, -345, 20, 266, 9); cCtx.fill();
+
+          // Bamboo node rings
+          cCtx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
+          cCtx.lineWidth = 2;
+          cCtx.beginPath();
+          cCtx.moveTo(-10, -170); cCtx.lineTo(10, -170);
+          cCtx.moveTo(-10, -258); cCtx.lineTo(10, -258);
+          cCtx.stroke();
+
+          // Red imperial tassel cord at top of brush
+          cCtx.strokeStyle = '#fb7185';
+          cCtx.lineWidth = 3;
+          cCtx.beginPath();
+          cCtx.moveTo(0, -345);
+          cCtx.quadraticCurveTo(14, -366, 6, -384);
+          cCtx.stroke();
+
+          cCtx.restore();
+        }
+      }
     } else if (beat === 33) {
       // Beat 33: Two identical steaming cups + two falling green tea leaves -> China Thermos vs Taiwan Iced Bubble Tea!
       teaCtx.clearRect(0, 0, W, H);
